@@ -1,0 +1,32 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo "Cleaning npm cache"
+      - npm cache clean --force
+      - npm install -g typescript
+
+  pre_build:
+    commands:
+      - echo "Setting up common package"
+      - cd common
+      - npm install
+      - npm run build
+      - npm link
+      - cd ..
+      - echo "Removing unused services directories"
+      - rm -rf services
+      - npm install --legacy-peer-deps
+      #- npm link @aathiraa/common
+      #- npm ls # Log installed dependencies
+  build:
+    commands:
+      - echo "Building the TypeScript application"
+      - npm run build
+
+artifacts:
+  files:
+    - "**/*"

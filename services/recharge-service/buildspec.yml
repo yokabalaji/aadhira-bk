@@ -1,0 +1,40 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18.19.1
+    commands:
+      - echo "Cleaning npm cache"
+      - npm cache clean --force
+      - npm install -g typescript # Pin TypeScript version
+
+  pre_build:
+    commands:
+      - echo "Setting up common package"
+      - cd common
+      - npm install
+      - npm run build
+      - npm link
+      - cd ..
+      - echo "Removing unused services directories"
+      - cd services
+      - rm -rf fund-service history-service job-service property-service admin-service user-service
+      - echo "Installing dependencies for recharge-service"
+      - cd recharge-service
+      - # npm install ../../common # Mandatory to install common on node using this command
+      - npm install --legacy-peer-deps
+      - npm install typescript @types/bcrypt @types/cors @types/express @types/dotenv --save-dev # Install missing types
+      - npm link @aathiraa/common
+      - npm ls ##Log installed dependencies
+
+  build:
+    commands:
+      - echo "Building the TypeScript application"
+      - npm run build
+
+artifacts:
+  files:
+    - '**/*' # Include all files in the base directory
+  base-directory: services/recharge-service # Set base directory to admin-service
+  discard-paths: no # Flatten the directory structure to the root level 
